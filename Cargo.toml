@@ -16,7 +16,7 @@ members = ["cosmic-portal-config"]
 [dependencies]
 anyhow = "1.0.105"
 ashpd = { version = "0.13", features = ["screencast"] }
-cosmic-files = { git = "https://github.com/pop-os/cosmic-files", default-features = false, features = [
+cosmic-files = { git = "https://github.com/KingRocco21/cosmic-files", default-features = false, features = [
     "gvfs",
     "wayland",
 ] }
@@ -95,5 +95,5 @@ clap = { version = "4.6.9", features = ["derive"] }
 opt-level = 3
 lto = "thin"
 
-[profile.dev]
-opt-level = 3
+# [profile.dev]
+# opt-level = 3

@@ -16,6 +16,7 @@
         nativeBuildInputs = with pkgs; [
           pkg-config
           rustPlatform.bindgenHook
+          libcosmicAppHook
         ];
         buildInputs = with pkgs; [
           glib
