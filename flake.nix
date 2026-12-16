@@ -1,67 +1,52 @@
 {
-  description = "XDG desktop portal the COSMIC desktop environment";
+  description = "A flake for Rust development";
 
-  inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
-    flake-utils.url = "github:numtide/flake-utils";
-    nix-filter.url = "github:numtide/nix-filter";
-    crane = {
-      url = "github:ipetkov/crane";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    fenix = {
-      url = "github:nix-community/fenix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-  };
-
-  outputs = { self, nixpkgs, flake-utils, nix-filter, crane, fenix }:
-    flake-utils.lib.eachSystem [ "x86_64-linux" "aarch64-linux" ] (system:
-      let
-        pkgs = nixpkgs.legacyPackages.${system};
-        craneLib = crane.lib.${system}.overrideToolchain fenix.packages.${system}.stable.toolchain;
-
-        pkgDef = {
-          src = nix-filter.lib.filter {
-            root = ./.;
-            include = [
-              ./src
-              ./Cargo.toml
-              ./Cargo.lock
-            ];
-          };
-          nativeBuildInputs = with pkgs; [ pkg-config rustPlatform.bindgenHook ];
-          buildInputs = with pkgs; [
-            pipewire
-            libxkbcommon
-            libglvnd
-          ];
-          installCargoArtifactsMode = "use-zstd";
-        };
-
-        cargoArtifacts = craneLib.buildDepsOnly pkgDef;
-        xdg-desktop-portal-cosmic = craneLib.buildPackage (pkgDef // {
+  outputs = {self, ...} @ args: let
+    inputs = (import ./.tack) {overrides = args.tackOverrides or {};};
+  in
+    inputs.flake-utils.lib.eachDefaultSystem (system: let
+      pkgs = import inputs.nixpkgs {
+        inherit system;
+      };
+      craneLib = inputs.crane.mkLib pkgs;
+      # Common derivation arguments used for all builds
+      commonArgs = {
+        src = craneLib.cleanCargoSource ./.;
+        strictDeps = true;
+        nativeBuildInputs = with pkgs; [
+          pkg-config
+          rustPlatform.bindgenHook
+        ];
+        buildInputs = with pkgs; [
+          glib
+          libxkbcommon
+          pipewire
+          gst_all_1.gstreamer
+          libgbm
+        ];
+        # https://crane.dev/faq/rebuilds-bindgen.html
+        NIX_OUTPATH_USED_AS_RANDOM_SEED = "aaaaaaaaaa";
+        # TODO: Use nixpkgs attrs to fix crane build
+      };
+      cargoArtifacts = craneLib.buildDepsOnly (commonArgs
+        // {
+          pname = "xdg-desktop-portal-cosmic-deps";
+        });
+      xdg-desktop-portal-cosmic-clippy = craneLib.cargoClippy (commonArgs
+        // {
           inherit cargoArtifacts;
         });
-      in {
-        checks = {
-          inherit xdg-desktop-portal-cosmic;
-        };
-
-        packages.default = xdg-desktop-portal-cosmic;
-
-        apps.default = flake-utils.lib.mkApp {
-          drv = xdg-desktop-portal-cosmic;
-        };
-
-        devShells.default = pkgs.mkShell {
-          inputsFrom = builtins.attrValues self.checks.${system};
-        };
-      });
-
-  nixConfig = {
-    # Cache for the Rust toolchain in fenix
-    extra-substituters = [ "https://nix-community.cachix.org" ];
-    extra-trusted-public-keys = [ "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs=" ];
-  };
+      xdg-desktop-portal-cosmic = craneLib.buildPackage (commonArgs
+        // {
+          inherit cargoArtifacts;
+        });
+    in {
+      packages.default = xdg-desktop-portal-cosmic;
+      checks = {
+        inherit xdg-desktop-portal-cosmic xdg-desktop-portal-cosmic-clippy;
+      };
+      devShells.default = craneLib.devShell {
+        inputsFrom = [xdg-desktop-portal-cosmic];
+      };
+    });
 }

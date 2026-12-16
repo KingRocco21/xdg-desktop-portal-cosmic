@@ -1,0 +1,32 @@
+{
+  "$declared": {
+    "crane": "github:ipetkov/crane",
+    "flake-utils": "github:numtide/flake-utils",
+    "nixpkgs": "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.xz"
+  },
+  "crane": {
+    "type": "github",
+    "owner": "ipetkov",
+    "repo": "crane",
+    "rev": "d998cece3aa3e1b6bbb405f361af53b7e3682406",
+    "narHash": "sha256-u1XjFo2JhkMnUTMTEdR1GiI5LOnFJf24fobt1D9U9OQ=",
+    "lastModified": 1797383977,
+    "public": true
+  },
+  "flake-utils": {
+    "type": "github",
+    "owner": "numtide",
+    "repo": "flake-utils",
+    "rev": "cd489559845d81f673a12885576016c65cbe9363",
+    "narHash": "sha256-o7ey9gEilsxaifqJWnBDlYSKbNWYQYtKwDyXeZU2kaU=",
+    "lastModified": 1794427683,
+    "public": true
+  },
+  "nixpkgs": {
+    "type": "tarball",
+    "url": "https://releases.nixos.org/nixpkgs/nixpkgs-27.05pre1143038.082643466abd/nixexprs.tar.xz?lastModified=1797314405&rev=082643466abda56ec087bdb1279e1e1777d9c5ca",
+    "rev": "082643466abda56ec087bdb1279e1e1777d9c5ca",
+    "narHash": "sha256-rrESBejJ76eo7ISTjkVgk3qG+mdCPpFF0JBjiuhNygU=",
+    "lastModified": 1797314405
+  }
+}
